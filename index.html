@@ -547,7 +547,8 @@ function occFor(ev, year){
 }
 const weeklyLabel = ev => { const w = parse(ev.date).getDay(); return `${w===0||w===6?'todo':'toda'} ${WEEK[w].replace('-feira','')}`; };
 const cmpOcc = (a,b) => a.date.localeCompare(b.date) || (a.ev.time||'99').localeCompare(b.ev.time||'99');
-const occInYear = year => state.events.flatMap(e => occFor(e, year)).sort(cmpOcc);
+const isBday = e => e.cat === 'aniversario';
+const occInYear = year => state.events.filter(e => !isBday(e)).flatMap(e => occFor(e, year)).sort(cmpOcc);
 
 /* ---------- estado da tela ---------- */
 const now = new Date();
@@ -714,7 +715,7 @@ function renderBirthdays(){
     });
   }
   html += `<button class="btn ghost" style="width:100%;margin-top:14px" data-act="bd-more">Ver ${upto + 1} ›</button>`;
-  html += `<p class="hint" style="text-align:center;margin-top:14px">${evs.length} aniversário${evs.length > 1 ? 's' : ''} cadastrado${evs.length > 1 ? 's' : ''} · 🔁 repetem todo ano e também aparecem na Agenda 🎂</p>`;
+  html += `<p class="hint" style="text-align:center;margin-top:14px">${evs.length} aniversário${evs.length > 1 ? 's' : ''} cadastrado${evs.length > 1 ? 's' : ''} · 🔁 repetem todo ano 🎂</p>`;
   return html;
 }
 function bdayForm(ev){
@@ -722,7 +723,7 @@ function bdayForm(ev){
   const [, m, d] = ev ? ev.date.split('-').map(Number) : [0, n.getMonth() + 1, n.getDate()];
   return `<form id="bdayForm" data-id="${ev ? ev.id : ''}" autocomplete="off">
     <h2>${isNew ? 'Novo aniversário' : 'Editar aniversário'} 🎂</h2>
-    <p class="hint" style="margin:-6px 2px 12px">🔁 Fica marcado para sempre: repete todo ano sozinho, na Agenda e aqui.</p>
+    <p class="hint" style="margin:-6px 2px 12px">🔁 Fica marcado para sempre: repete todo ano sozinho aqui na aba Niver.</p>
     <label class="field">De quem é<input name="title" required maxlength="80" value="${esc(ev ? ev.title : '')}" placeholder="Ex.: Mãe, Ana, Vó Lúcia"></label>
     <div class="row2">
       <label class="field">Dia<select name="d">${Array.from({length: 31}, (_, i) => `<option value="${i + 1}" ${i + 1 === d ? 'selected' : ''}>${i + 1}</option>`).join('')}</select></label>
@@ -759,7 +760,7 @@ function renderTasks(){
 function renderHistory(){
   const cy = new Date().getFullYear();
   const years = new Set([cy]);
-  state.events.forEach(e => {
+  state.events.filter(e => !isBday(e)).forEach(e => {
     const y0 = +e.date.slice(0,4);
     if(e.yearly){ for(let y=y0; y<=cy; y++) years.add(y); }
     else if(e.weekly){ const end = e.until ? Math.min(cy, +e.until.slice(0,4)) : cy; for(let y=y0; y<=end; y++) years.add(y); }
@@ -1782,13 +1783,13 @@ function eventForm(ev, occ){
       ${skipped ? `<p class="hint" style="margin:8px 2px 0">Marcado como “${past ? 'não fui' : 'não vou'}”.</p>` : ''}
     </div>` : ''}
     ${repeating ? `<button type="button" class="menu-btn" data-act="pick-occ">🗓️<div>Escolher dias para excluir<small>${nExcl ? `${nExcl} dia${nExcl>1?'s':''} já excluído${nExcl>1?'s':''} · ` : ''}Tira só os dias que você escolher</small></div></button>` : ''}
-    <label class="field">O que é<input name="title" required maxlength="120" value="${esc(ev.title)}" placeholder="Ex.: Aniversário da Ana"></label>
+    <label class="field">O que é<input name="title" required maxlength="120" value="${esc(ev.title)}" placeholder="Ex.: Dentista, aula, jantar"></label>
     <div class="row2">
       <label class="field">Data<input type="date" name="date" required value="${ev.date}"></label>
       <label class="field">Horário (opcional)<input type="time" name="time" value="${ev.time||''}"></label>
     </div>
     <div class="field" style="margin-bottom:0">Categoria</div>
-    <div class="cats">${Object.entries(CATS).map(([k,c]) =>
+    <div class="cats">${Object.entries(CATS).filter(([k]) => k !== 'aniversario').map(([k,c]) =>
       `<label><input type="radio" name="cat" value="${k}" ${ev.cat===k?'checked':''}><span>${c.emoji} ${c.label}</span></label>`).join('')}<button type="button" class="chip-add" data-act="new-cat-ev">＋ Nova</button></div>
     <div class="field" style="margin-bottom:6px">Repetir</div>
     <div class="seg">${[['none','Não repete'],['weekly','Toda semana'],['yearly','Todo ano']].map(([k,l]) =>
