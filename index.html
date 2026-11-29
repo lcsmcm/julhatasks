@@ -697,7 +697,7 @@ function renderBirthdays(){
             <div class="item-sub">${cap(WEEK[d.getDay()])}${a ? ` · faz ${a} anos` : ''}${x.ev.note ? ` · 🎁 ${esc(x.ev.note)}` : ''}</div></div>
           <span class="pill">${n === 0 ? 'hoje 🎉' : countdown(n)}</span></div>`; }).join('')}</div></div>`;
   });
-  html += `<p class="hint" style="text-align:center;margin-top:14px">${list.length} aniversário${list.length > 1 ? 's' : ''} · eles também aparecem na Agenda 🎂</p>`;
+  html += `<p class="hint" style="text-align:center;margin-top:14px">${list.length} aniversário${list.length > 1 ? 's' : ''} · 🔁 repetem todo ano e também aparecem na Agenda 🎂</p>`;
   return html;
 }
 function bdayForm(ev){
@@ -705,6 +705,7 @@ function bdayForm(ev){
   const [, m, d] = ev ? ev.date.split('-').map(Number) : [0, n.getMonth() + 1, n.getDate()];
   return `<form id="bdayForm" data-id="${ev ? ev.id : ''}" autocomplete="off">
     <h2>${isNew ? 'Novo aniversário' : 'Editar aniversário'} 🎂</h2>
+    <p class="hint" style="margin:-6px 2px 12px">🔁 Fica marcado para sempre: repete todo ano sozinho, na Agenda e aqui.</p>
     <label class="field">De quem é<input name="title" required maxlength="80" value="${esc(ev ? ev.title : '')}" placeholder="Ex.: Mãe, Ana, Vó Lúcia"></label>
     <div class="row2">
       <label class="field">Dia<select name="d">${Array.from({length: 31}, (_, i) => `<option value="${i + 1}" ${i + 1 === d ? 'selected' : ''}>${i + 1}</option>`).join('')}</select></label>
@@ -2020,7 +2021,7 @@ document.addEventListener('submit', e => {
       state.events.push({id: uid(), title, date: `${y}-${pad(m)}-${pad(d)}`, time: '', cat: 'aniversario', yearly: true, weekly: false, until: '',
         note: f.elements.note.value.trim(), born, done: false, doneYears: [], doneDates: [], created: Date.now()});
     }
-    save(); closeSheet(); render(); toast(ev ? 'Aniversário salvo 🎂' : 'Aniversário adicionado 🎂');
+    save(); closeSheet(); render(); toast(ev ? 'Aniversário salvo 🎂' : 'Aniversário salvo · repete todo ano 🔁');
   }
   if(f.id === 'evForm'){
     const data = {
