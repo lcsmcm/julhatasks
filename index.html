@@ -263,6 +263,7 @@ body.lock2{overflow:hidden}
 .item.bday.today .bd-date{background:var(--green);color:#fff}
 .hero.bd-hero{cursor:pointer}
 .bd-year{display:flex;align-items:baseline;justify-content:space-between;margin:26px 4px 0;padding-bottom:6px;border-bottom:2px solid var(--green)}
+.bd-year + .hero{margin-top:14px}
 .bd-year h3{margin:0;font-size:22px;letter-spacing:-.02em}
 .bd-year span{font-size:13px;font-weight:650;color:var(--muted)}
 /* categorias e aparência */
@@ -396,8 +397,6 @@ try{ const s = JSON.parse(localStorage.getItem('julhatasks.v1')); applyTheme(s &
 <nav class="tabs">
   <button class="tab" data-act="tab" data-tab="agenda">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></svg>Agenda</button>
-  <button class="tab" data-act="tab" data-tab="proximos">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Próximos</button>
   <button class="tab" data-act="tab" data-tab="niver">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21h16M5 21v-7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v7"/><path d="M5 16.5c1.2 1 2.3 1 3.5 0s2.3-1 3.5 0 2.3 1 3.5 0 2.3-1 3.5 0M12 12V8.5M12 3.5c.9 1 1.2 1.8.8 2.6a.9.9 0 0 1-1.6 0c-.4-.8-.1-1.6.8-2.6z"/></svg>Niver</button>
   <button class="tab" data-act="tab" data-tab="tarefas">
@@ -616,7 +615,7 @@ function renderAgenda(){
   </div>`;
 }
 
-function renderUpcoming(){
+function renderUpcoming(merged){
   const t = todayStr(), y = new Date().getFullYear();
   const all = [...occInYear(y-1), ...occInYear(y), ...occInYear(y+1)];
   // eventos semanais: só a última semana em pendentes e só a próxima vez em "próximos"
@@ -631,7 +630,7 @@ function renderUpcoming(){
     seenWeekly.add(o.ev.id); return true;
   });
   const feat = next.find(o => !o.done && !o.skip);
-  let html = '';
+  let html = merged ? '<div class="bd-year"><h3>Próximos</h3></div>' : '';
   if(feat){
     const n = dayDiff(t, feat.date);
     html += `<div class="hero" data-id="${feat.ev.id}" data-year="${feat.year}" data-date="${feat.date}" data-act="edit-ev">
@@ -645,7 +644,7 @@ function renderUpcoming(){
     html += `<div class="section-title">Pendentes</div><p class="hint">Já passaram — marque o que você fez.</p>
       <div class="card"><div class="list">${pend.map(o => occRow(o,{showDate:true})).join('')}</div></div>`;
   }
-  html += `<div class="section-title">Hoje</div><div class="card">${hoje.length
+  if(!(merged && ui.sel === t)) html += `<div class="section-title">Hoje</div><div class="card">${hoje.length
     ? `<div class="list">${hoje.map(o => occRow(o)).join('')}</div>`
     : `<div class="empty" style="padding:14px">Nada para hoje 🌱</div>`}</div>`;
   const groups = {};
@@ -1739,7 +1738,7 @@ function specialDay(dateStr){
 function render(){
   const br = brNow();
   $('#greeting').textContent = `${greeting(br.hour)}, Júlia 💚`;
-  const views = {agenda:renderAgenda, proximos:renderUpcoming, niver:renderBirthdays, tarefas:renderTasks, notas:renderNotes, saude:renderHealth, financas:renderFinance, historico:renderHistory};
+  const views = {agenda:() => renderAgenda() + renderUpcoming(true), niver:renderBirthdays, tarefas:renderTasks, notas:renderNotes, saude:renderHealth, financas:renderFinance, historico:renderHistory};
   if(!views[ui.tab]) ui.tab = 'agenda';
   const sp = specialDay(br.date);
   const love = sp
