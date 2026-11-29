@@ -255,6 +255,13 @@ body.lock2{overflow:hidden}
 .nv-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 20px 40vh;max-width:560px;width:100%;margin:0 auto}
 #noteTitle{display:block;width:100%;border:none;background:none;outline:none;font-size:24px;font-weight:750;letter-spacing:-.02em;padding:8px 0;color:var(--text)}
 
+/* aniversários */
+.bd-date{flex:none;width:46px;height:50px;border-radius:13px;background:var(--green-soft);color:var(--green-ink);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.bd-date b{font-size:19px;font-weight:750}
+.bd-date small{font-size:10.5px;font-weight:700;text-transform:uppercase;margin-top:3px}
+.item.bday{cursor:pointer}
+.item.bday.today .bd-date{background:var(--green);color:#fff}
+.hero.bd-hero{cursor:pointer}
 /* categorias e aparência */
 .cat-emoji{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:19px}
 .chev{flex:none;color:var(--muted);font-size:22px;line-height:1}
@@ -274,8 +281,8 @@ body.lock2{overflow:hidden}
 /* abas */
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--surface);border-top:1px solid var(--line);
   padding:6px 4px calc(6px + env(safe-area-inset-bottom));display:flex;justify-content:space-around}
-.tab{border:none;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;letter-spacing:-.01em;font-weight:600;color:var(--muted);padding:6px 2px;min-width:0;flex:1}
-.tab svg{width:23px;height:23px}
+.tab{border:none;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;letter-spacing:-.02em;font-weight:600;color:var(--muted);padding:6px 1px;min-width:0;flex:1;white-space:nowrap}
+.tab svg{width:22px;height:22px}
 .tab.on{color:var(--green)}
 .fab{position:fixed;right:20px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:6;width:58px;height:58px;border-radius:50%;
   border:none;background:var(--green);color:#fff;font-size:32px;line-height:1;box-shadow:0 8px 24px var(--fab-shadow);display:grid;place-items:center}
@@ -292,9 +299,9 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--surfa
 .grab{width:40px;height:5px;border-radius:9px;background:var(--line);margin:0 auto 12px}
 .sheet h2{margin:0 0 14px;font-size:20px}
 .field{display:block;margin-bottom:14px;font-size:13px;font-weight:600;color:var(--muted)}
-.field input,.field textarea{display:block;width:100%;margin-top:6px;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:11px 12px;outline:none;font-weight:400;-webkit-appearance:none;appearance:none;min-height:46px}
+.field input,.field textarea,.field select{display:block;width:100%;margin-top:6px;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:11px 12px;outline:none;font-weight:400;-webkit-appearance:none;appearance:none;min-height:46px}
 .field textarea{resize:vertical}
-.field input:focus,.field textarea:focus{border-color:var(--green)}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--green)}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .cats{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}
 .cats label{position:relative}
@@ -388,6 +395,8 @@ try{ const s = JSON.parse(localStorage.getItem('julhatasks.v1')); applyTheme(s &
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></svg>Agenda</button>
   <button class="tab" data-act="tab" data-tab="proximos">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Próximos</button>
+  <button class="tab" data-act="tab" data-tab="niver">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21h16M5 21v-7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v7"/><path d="M5 16.5c1.2 1 2.3 1 3.5 0s2.3-1 3.5 0 2.3 1 3.5 0 2.3-1 3.5 0M12 12V8.5M12 3.5c.9 1 1.2 1.8.8 2.6a.9.9 0 0 1-1.6 0c-.4-.8-.1-1.6.8-2.6z"/></svg>Niver</button>
   <button class="tab" data-act="tab" data-tab="tarefas">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.2 1.2L7 5M3.5 12l1.2 1.2L7 11M3.5 18l1.2 1.2L7 17"/></svg>Tarefas</button>
   <button class="tab" data-act="tab" data-tab="notas">
@@ -646,6 +655,68 @@ function renderUpcoming(){
   if(!next.length && !hoje.length && !pend.length)
     html += `<div class="card" style="margin-top:12px"><div class="empty"><b>📅</b>Nenhum evento pela frente.<br>Toque no + para criar o primeiro.</div></div>`;
   return html;
+}
+
+/* ---------- aniversários (eventos da categoria Aniversário) ---------- */
+function nextBday(ev, t){
+  const [y0, m, d] = ev.date.split('-').map(Number), cy = +t.slice(0, 4), excl = ev.excluded || [];
+  for(let y = cy; y <= cy + 1; y++){
+    if(ev.yearly && y < y0) continue;
+    const ds = `${y}-${pad(m)}-${pad(m === 2 && d === 29 && !isLeap(y) ? 28 : d)}`;
+    if(!excl.includes(ds) && ds >= t) return {date: ds, year: y};
+  }
+  return null;
+}
+const bdayAge = (ev, year) => ev.born && year - ev.born > 0 && year - ev.born < 130 ? year - ev.born : 0;
+function renderBirthdays(){
+  const t = todayStr(), cy = +t.slice(0, 4);
+  const list = state.events.filter(e => e.cat === 'aniversario')
+    .map(ev => ({ev, ...(nextBday(ev, t) || {})})).filter(x => x.date).sort((a, b) => a.date.localeCompare(b.date) || a.ev.title.localeCompare(b.ev.title));
+  if(!list.length) return `<div class="card" style="margin-top:12px"><div class="empty"><b>🎂</b>Nenhum aniversário ainda.<br>Toque no + para adicionar o primeiro.</div></div>`;
+  let html = '';
+  const today = list.filter(x => x.date === t);
+  if(today.length){
+    html += today.map(x => { const a = bdayAge(x.ev, x.year);
+      return `<div class="hero bd-hero" data-act="edit-bday" data-id="${x.ev.id}"><small>🎉 Hoje é aniversário</small>
+        <h3>${esc(x.ev.title)}</h3><p>${a ? `Fazendo ${a} anos hoje! 🥳` : 'Não esqueça de dar os parabéns! 🥳'}</p></div>`; }).join('<div style="height:10px"></div>');
+  } else {
+    const x = list[0], n = dayDiff(t, x.date), a = bdayAge(x.ev, x.year);
+    html += `<div class="hero bd-hero" data-act="edit-bday" data-id="${x.ev.id}"><small>Próximo aniversário</small>
+      <h3>🎂 ${esc(x.ev.title)}</h3><p>${cap(fmtLong(x.date))}${a ? ` · faz ${a} anos` : ''}</p>
+      <div class="big">${n === 1 ? 'Amanhã' : n + ' <span>dias</span>'}</div></div>`;
+  }
+  const groups = {};
+  list.forEach(x => (groups[x.date.slice(0, 7)] ??= []).push(x));
+  Object.keys(groups).forEach(k => {
+    const [gy, gm] = k.split('-').map(Number);
+    html += `<div class="section-title">${cap(MONTHS[gm - 1])}${gy !== cy ? ' ' + gy : ''} <small>${groups[k].length}</small></div>
+      <div class="card"><div class="list">${groups[k].map(x => { const d = parse(x.date), a = bdayAge(x.ev, x.year), n = dayDiff(t, x.date);
+        return `<div class="item bday ${n === 0 ? 'today' : ''}" data-act="edit-bday" data-id="${x.ev.id}">
+          <div class="bd-date"><b>${d.getDate()}</b><small>${MONTHS_S[d.getMonth()]}</small></div>
+          <div class="item-body"><div class="item-title"><span class="t">${esc(x.ev.title)}</span></div>
+            <div class="item-sub">${cap(WEEK[d.getDay()])}${a ? ` · faz ${a} anos` : ''}${x.ev.note ? ` · 🎁 ${esc(x.ev.note)}` : ''}</div></div>
+          <span class="pill">${n === 0 ? 'hoje 🎉' : countdown(n)}</span></div>`; }).join('')}</div></div>`;
+  });
+  html += `<p class="hint" style="text-align:center;margin-top:14px">${list.length} aniversário${list.length > 1 ? 's' : ''} · eles também aparecem na Agenda 🎂</p>`;
+  return html;
+}
+function bdayForm(ev){
+  const isNew = !ev, n = new Date();
+  const [, m, d] = ev ? ev.date.split('-').map(Number) : [0, n.getMonth() + 1, n.getDate()];
+  return `<form id="bdayForm" data-id="${ev ? ev.id : ''}" autocomplete="off">
+    <h2>${isNew ? 'Novo aniversário' : 'Editar aniversário'} 🎂</h2>
+    <label class="field">De quem é<input name="title" required maxlength="80" value="${esc(ev ? ev.title : '')}" placeholder="Ex.: Mãe, Ana, Vó Lúcia"></label>
+    <div class="row2">
+      <label class="field">Dia<select name="d">${Array.from({length: 31}, (_, i) => `<option value="${i + 1}" ${i + 1 === d ? 'selected' : ''}>${i + 1}</option>`).join('')}</select></label>
+      <label class="field">Mês<select name="m">${MONTHS.map((l, i) => `<option value="${i + 1}" ${i + 1 === m ? 'selected' : ''}>${cap(l)}</option>`).join('')}</select></label>
+    </div>
+    <label class="field">Ano em que nasceu (opcional)<input name="born" inputmode="numeric" maxlength="4" value="${ev && ev.born ? ev.born : ''}" placeholder="Ex.: 1998 · para mostrar a idade"></label>
+    <label class="field">Ideia de presente / observação<textarea name="note" rows="2" maxlength="300" placeholder="Opcional">${esc(ev ? ev.note || '' : '')}</textarea></label>
+    <div class="actions">
+      ${isNew ? `<button type="button" class="btn ghost" data-act="close-sheet">Cancelar</button>` : `<button type="button" class="btn ghost danger" data-act="delete-bday">Excluir</button>`}
+      <button type="submit" class="btn primary">Salvar</button>
+    </div>
+  </form>`;
 }
 
 function renderTasks(){
@@ -1649,7 +1720,7 @@ function specialDay(dateStr){
 function render(){
   const br = brNow();
   $('#greeting').textContent = `${greeting(br.hour)}, Júlia 💚`;
-  const views = {agenda:renderAgenda, proximos:renderUpcoming, tarefas:renderTasks, notas:renderNotes, saude:renderHealth, financas:renderFinance, historico:renderHistory};
+  const views = {agenda:renderAgenda, proximos:renderUpcoming, niver:renderBirthdays, tarefas:renderTasks, notas:renderNotes, saude:renderHealth, financas:renderFinance, historico:renderHistory};
   if(!views[ui.tab]) ui.tab = 'agenda';
   const sp = specialDay(br.date);
   const love = sp
@@ -1659,7 +1730,7 @@ function render(){
   document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === ui.tab));
   $('#fab').style.display = ui.tab === 'tarefas' ? 'none' : '';
   if(ui.full) renderFull(true);
-  $('#fab').setAttribute('aria-label', ui.tab === 'financas' ? 'Novo lançamento' : ui.tab === 'saude' ? 'Registrar o dia' : ui.tab === 'notas' ? 'Nova nota' : 'Novo evento');
+  $('#fab').setAttribute('aria-label', ui.tab === 'financas' ? 'Novo lançamento' : ui.tab === 'saude' ? 'Registrar o dia' : ui.tab === 'notas' ? 'Nova nota' : ui.tab === 'niver' ? 'Novo aniversário' : 'Novo evento');
 }
 
 /* ---------- painel inferior ---------- */
@@ -1842,6 +1913,7 @@ document.addEventListener('click', e => {
     case 'new-ev':
       if(ui.tab === 'saude'){ openSheet(hLogForm(todayStr())); break; }
       if(ui.tab === 'notas'){ newNote(); break; }
+      if(ui.tab === 'niver'){ openSheet(bdayForm(null)); break; }
       openSheet(ui.tab === 'financas' ? billForm(null) : eventForm(null)); if(ui.tab === 'financas') syncBillForm($('#billForm')); break;
     case 'new-cat-ev': {
       // guarda o que já foi digitado no evento para voltar a ele depois de criar a categoria
@@ -1888,6 +1960,11 @@ document.addEventListener('click', e => {
       if(confirm('Excluir este evento?' + ((ev => ev && (ev.yearly || ev.weekly))(state.events.find(e => e.id===id)) ? ' (Todas as repetições somem.)' : ''))){
         state.events = state.events.filter(e => e.id !== id); save(); closeSheet(); render(); }
       break; }
+    case 'edit-bday': { const ev = state.events.find(x => x.id === el.dataset.id); if(ev) openSheet(bdayForm(ev)); break; }
+    case 'delete-bday': {
+      const id = $('#bdayForm').dataset.id, ev = state.events.find(x => x.id === id); if(!ev) break;
+      if(confirm(`Excluir o aniversário de “${ev.title}”?`)){ state.events = state.events.filter(x => x !== ev); save(); closeSheet(); render(); toast('Aniversário excluído'); }
+      break; }
     case 'toggle-task': { const t = findTask(el); if(t){ t.done = !t.done; t.doneAt = t.done ? Date.now() : null; save(); render(); if(t.done) toast('Tarefa concluída ✅'); } break; }
     case 'star-task': { const t = findTask(el); if(t){ t.important = !t.important; save(); render(); } break; }
     case 'edit-task': { const t = findTask(el); if(t) openSheet(taskForm(t)); break; }
@@ -1925,6 +2002,25 @@ document.addEventListener('submit', e => {
     const t = state.tasks.find(x => x.id === f.dataset.tid); if(!t) return;
     t.title = f.elements.title.value.trim() || t.title; t.note = f.elements.note.value.trim(); t.important = f.elements.important.checked;
     save(); closeSheet(); render();
+  }
+  if(f.id === 'bdayForm'){
+    const title = f.elements.title.value.trim(), m = +f.elements.m.value, d = +f.elements.d.value;
+    if(!title) return;
+    if(d > (m === 2 ? 29 : new Date(2001, m, 0).getDate())){ toast(`${cap(MONTHS[m - 1])} não tem dia ${d}`); return; }
+    const by = parseInt(f.elements.born.value, 10), cy = new Date().getFullYear();
+    const born = by >= 1900 && by <= cy ? by : null;
+    // a categoria Aniversário pode ter sido apagada: volta com ela
+    if(!CATS.aniversario){ state.cats.splice(Math.max(0, state.cats.findIndex(c => c.id === 'outro')), 0, {...DEFAULT_CATS[0]}); rebuildCats(); }
+    const id = f.dataset.id, ev = id && state.events.find(x => x.id === id);
+    if(ev){
+      Object.assign(ev, {title, date: `${ev.date.slice(0, 4)}-${pad(m)}-${pad(d)}`, note: f.elements.note.value.trim(), born, cat: 'aniversario', yearly: true, weekly: false});
+    } else {
+      // começa no próximo aniversário (para não aparecer como pendente um que já passou este ano)
+      const y = `${cy}-${pad(m)}-${pad(d)}` >= todayStr() ? cy : cy + 1;
+      state.events.push({id: uid(), title, date: `${y}-${pad(m)}-${pad(d)}`, time: '', cat: 'aniversario', yearly: true, weekly: false, until: '',
+        note: f.elements.note.value.trim(), born, done: false, doneYears: [], doneDates: [], created: Date.now()});
+    }
+    save(); closeSheet(); render(); toast(ev ? 'Aniversário salvo 🎂' : 'Aniversário adicionado 🎂');
   }
   if(f.id === 'evForm'){
     const data = {
