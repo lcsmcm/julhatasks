@@ -266,6 +266,37 @@ body.lock2{overflow:hidden}
 .bd-year + .hero{margin-top:14px}
 .bd-year h3{margin:0;font-size:22px;letter-spacing:-.02em}
 .bd-year span{font-size:13px;font-weight:650;color:var(--muted)}
+/* contador de sushi */
+.sushi-cta{display:flex;align-items:center;gap:12px;width:100%;border:none;text-align:left;background:var(--surface);box-shadow:var(--shadow);border-radius:18px;padding:12px 14px;margin-bottom:12px;color:var(--text)}
+.sushi-cta .ic{font-size:26px;width:46px;height:46px;border-radius:14px;background:var(--nc-rosa);display:grid;place-items:center;flex:none}
+.sushi-cta b{display:block;font-size:16px}
+.sushi-cta small{display:block;color:var(--muted);font-size:13px;font-weight:600;margin-top:2px}
+.sushi{position:fixed;inset:0;z-index:25;display:flex;flex-direction:column;background:#141917;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;overscroll-behavior:none}
+.sushi[hidden]{display:none}
+.sh-a{--sh-bg:#FFE6DC;--sh-ac:#F0765A;--sh-ink:#5A2414;--sh-soft:rgba(255,255,255,.7)}
+.sh-b{--sh-bg:#E2F2E4;--sh-ac:#3E9F66;--sh-ink:#173D27;--sh-soft:rgba(255,255,255,.7)}
+@media (prefers-color-scheme:dark){:root:not([data-mode=light]) .sh-a{--sh-bg:#3A231C;--sh-ac:#FF8A6C;--sh-ink:#FFE1D6;--sh-soft:rgba(255,255,255,.1)}
+  :root:not([data-mode=light]) .sh-b{--sh-bg:#1C3324;--sh-ac:#55C285;--sh-ink:#D9F3E2;--sh-soft:rgba(255,255,255,.1)}}
+:root[data-mode=dark] .sh-a{--sh-bg:#3A231C;--sh-ac:#FF8A6C;--sh-ink:#FFE1D6;--sh-soft:rgba(255,255,255,.1)}
+:root[data-mode=dark] .sh-b{--sh-bg:#1C3324;--sh-ac:#55C285;--sh-ink:#D9F3E2;--sh-soft:rgba(255,255,255,.1)}
+.sh-half{flex:1;min-height:0;background:var(--sh-bg);color:var(--sh-ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(4px,1.4vh,14px);padding:14px 20px calc(14px + env(safe-area-inset-bottom));overflow:hidden}
+.sh-half.top{transform:rotate(180deg);padding-bottom:calc(14px + env(safe-area-inset-top))}
+.sh-name{max-width:100%;font-size:clamp(20px,3.3vh,28px);font-weight:750;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-num{font-size:clamp(76px,16vh,150px);font-weight:800;line-height:.95;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.sh-num.bump{animation:shbump .2s ease-out}
+@keyframes shbump{40%{transform:scale(1.14)}}
+.sh-unit{font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;opacity:.65;margin-top:-2px}
+.sh-btns{display:flex;align-items:center;gap:clamp(22px,8vw,44px);margin-top:clamp(4px,1.5vh,14px)}
+.sh-btns button{border:none;border-radius:50%;display:grid;place-items:center;padding:0;font-weight:500;line-height:1;touch-action:manipulation;transition:transform .08s}
+.sh-btns button:active{transform:scale(.92)}
+.sh-minus{width:clamp(58px,9vh,74px);height:clamp(58px,9vh,74px);background:var(--sh-soft);color:var(--sh-ink);font-size:36px}
+.sh-plus{width:clamp(84px,13vh,108px);height:clamp(84px,13vh,108px);background:var(--sh-ac);color:#fff;font-size:56px;box-shadow:0 8px 22px -8px var(--sh-ac)}
+.sh-minus:disabled{opacity:.35}
+.sh-mid{flex:none;display:flex;align-items:center;gap:10px;padding:10px 14px;background:#141917;color:#fff;border-top:3px solid #0B0E0D;border-bottom:3px solid #0B0E0D}
+.sh-ic{flex:none;width:42px;height:42px;border-radius:50%;border:none;background:rgba(255,255,255,.12);color:#fff;font-size:17px;padding:0}
+.sh-total{flex:1;text-align:center;font-weight:700;font-size:15px;white-space:nowrap}
+.sh-total small{opacity:.6;font-weight:600;margin-right:4px}
+.sh-save{flex:none;border:none;border-radius:999px;background:var(--green);color:#fff;font-weight:750;font-size:15px;padding:11px 16px}
 /* categorias e aparência */
 .cat-emoji{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:19px}
 .chev{flex:none;color:var(--muted);font-size:22px;line-height:1}
@@ -438,6 +469,25 @@ try{ const s = JSON.parse(localStorage.getItem('julhatasks.v1')); applyTheme(s &
   <div class="fc-foot"><div class="in" id="fcFoot"></div></div>
 </div>
 
+<div class="sushi" id="sushi" hidden>
+  <section class="sh-half sh-b top" aria-label="Lado de cima">
+    <div class="sh-name">🍣 <span id="shNameB"></span></div>
+    <div class="sh-num" id="shNumB">0</div><div class="sh-unit" id="shUnitB">peças</div>
+    <div class="sh-btns"><button class="sh-minus" data-sushi="b" data-d="-1" aria-label="Tirar uma peça">−</button><button class="sh-plus" data-sushi="b" data-d="1" aria-label="Mais uma peça">+</button></div>
+  </section>
+  <div class="sh-mid">
+    <button class="sh-ic" data-act="sushi-exit" aria-label="Sair (a contagem fica guardada)">✕</button>
+    <button class="sh-ic" data-act="sushi-reset" aria-label="Zerar contagem">↺</button>
+    <div class="sh-total"><small>Total</small><span id="shTotal">0</span> 🍣</div>
+    <button class="sh-save" data-act="sushi-finish">Finalizar ✓</button>
+  </div>
+  <section class="sh-half sh-a" aria-label="Lado de baixo">
+    <div class="sh-name">🍣 <span id="shNameA"></span></div>
+    <div class="sh-num" id="shNumA">0</div><div class="sh-unit" id="shUnitA">peças</div>
+    <div class="sh-btns"><button class="sh-minus" data-sushi="a" data-d="-1" aria-label="Tirar uma peça">−</button><button class="sh-plus" data-sushi="a" data-d="1" aria-label="Mais uma peça">+</button></div>
+  </section>
+</div>
+
 <div class="sheet" id="sheet">
   <div class="backdrop" data-act="close-sheet"></div>
   <div class="panel"><div class="grab"></div><div id="sheetBody"></div></div>
@@ -487,6 +537,7 @@ function normalize(s){
       return n; }),
     health: {days: h.days && typeof h.days === 'object' ? h.days : {}, cycleLen: +h.cycleLen || 28, periodLen: +h.periodLen || 5, waterGoal: +h.waterGoal || 2250},
     theme: s.theme && typeof s.theme === 'object' ? s.theme : {accent:'verde', mode:'auto'},
+    sushi: Object.assign({a:'Júlia', b:'Lucas', ca:0, cb:0, on:false}, s.sushi && typeof s.sushi === 'object' ? s.sushi : {}),
   };
 }
 let state = load();
@@ -1499,7 +1550,10 @@ function noteResults(){
     + (rest.length ? `<div class="section-title">${pinned.length ? 'Outras notas' : 'Notas'} <small>${rest.length}</small></div><div class="notes-grid">${rest.map(noteCard).join('')}</div>` : '');
 }
 function renderNotes(){
-  return `<input class="search" id="noteSearch" type="search" placeholder="🔍 Buscar nas notas" value="${esc(ui.nq || '')}" autocomplete="off">
+  const S = state.sushi, going = S.on && (S.ca || S.cb);
+  return `<button class="sushi-cta" data-act="sushi-open"><span class="ic">🍣</span><div><b>${going ? 'Continuar contagem de sushi' : 'Contador de sushi'}</b>
+    <small>${going ? `${esc(S.a)} ${S.ca} × ${S.cb} ${esc(S.b)}` : 'Contem as peças a dois, cada um no seu lado da tela'}</small></div></button>
+  <input class="search" id="noteSearch" type="search" placeholder="🔍 Buscar nas notas" value="${esc(ui.nq || '')}" autocomplete="off">
     <div id="noteResults">${noteResults()}</div>`;
 }
 
@@ -1591,6 +1645,83 @@ function closeNote(){
   ui.note = null; $('#noteView').hidden = true; document.body.classList.remove('lock2');
   if(document.activeElement) document.activeElement.blur(); render();
 }
+/* ---------- contador de sushi: celular deitado na mesa, metade de cima virada para quem senta do outro lado ---------- */
+const pecas = n => `${n} ${n === 1 ? 'peça' : 'peças'}`;
+let wakeLock = null;
+function sushiSetup(){
+  const S = state.sushi;
+  return `<form id="sushiForm" autocomplete="off">
+    <h2>🍣 Contador de sushi</h2>
+    <p class="hint" style="margin:-6px 2px 12px">Deixem o celular deitado no meio da mesa. Cada um conta as próprias peças no seu lado da tela.</p>
+    <label class="field">Quem senta do lado de baixo da tela<input name="a" required maxlength="20" value="${esc(S.a)}" placeholder="Ex.: Júlia"></label>
+    <label class="field">Quem senta do outro lado (a metade de cima vira para essa pessoa)<input name="b" required maxlength="20" value="${esc(S.b)}" placeholder="Ex.: Lucas"></label>
+    <div class="actions"><button type="button" class="btn ghost" data-act="close-sheet">Cancelar</button><button type="submit" class="btn primary">Começar 🍣</button></div>
+  </form>`;
+}
+function paintSushi(bumpSel){
+  const S = state.sushi;
+  $('#shNameA').textContent = S.a; $('#shNameB').textContent = S.b;
+  $('#shNumA').textContent = S.ca; $('#shNumB').textContent = S.cb;
+  $('#shUnitA').textContent = S.ca === 1 ? 'peça' : 'peças'; $('#shUnitB').textContent = S.cb === 1 ? 'peça' : 'peças';
+  $('#shTotal').textContent = S.ca + S.cb;
+  $('#sushi').querySelectorAll('.sh-minus').forEach(b => b.disabled = !S[b.dataset.sushi === 'a' ? 'ca' : 'cb']);
+  if(bumpSel){ const el = $(bumpSel); el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
+}
+function keepAwake(){ try{ if(navigator.wakeLock && !$('#sushi').hidden) navigator.wakeLock.request('screen').then(l => wakeLock = l).catch(() => {}); }catch(e){} }
+function openSushi(){
+  state.sushi.on = true; save();
+  paintSushi(); $('#sushi').hidden = false; document.body.classList.add('lock2');
+  keepAwake();  // a tela não apaga durante o jantar (onde o aparelho deixar)
+}
+function closeSushi(){
+  $('#sushi').hidden = true; document.body.classList.remove('lock2');
+  try{ if(wakeLock) wakeLock.release(); }catch(e){} wakeLock = null;
+  render();
+}
+function countSushi(btn){
+  const S = state.sushi, k = btn.dataset.sushi === 'a' ? 'ca' : 'cb', d = +btn.dataset.d;
+  if(d < 0 && !S[k]) return;  // nunca fica negativo
+  S[k] = Math.max(0, S[k] + d); save();
+  paintSushi(btn.dataset.sushi === 'a' ? '#shNumA' : '#shNumB');
+  try{ if(navigator.vibrate) navigator.vibrate(d > 0 ? 12 : 30); }catch(e){}
+}
+function finishSushi(){
+  const S = state.sushi;
+  if(!S.ca && !S.cb){ toast('Ninguém contou nenhuma peça ainda 🍣'); return; }
+  if(!confirm(`Finalizar e salvar nas Notas?\n\n${S.a}: ${pecas(S.ca)}\n${S.b}: ${pecas(S.cb)}\nTotal: ${pecas(S.ca + S.cb)}`)) return;
+  const d = new Date(), ds = `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`;
+  const text = `${S.a}: ${pecas(S.ca)}\n${S.b}: ${pecas(S.cb)}\n\nTotal consumido: ${pecas(S.ca + S.cb)}.`;
+  // cada contagem vira uma nota nova: o histórico das anteriores continua
+  state.notes.push({id: uid(), title: `Contagem de Sushi — ${ds}`, blocks: [{id: uid(), t: 'text', text}], color: 'rosa', pinned: false, created: Date.now(), updated: Date.now()});
+  S.ca = 0; S.cb = 0; S.on = false; save();
+  ui.tab = 'notas'; try{ localStorage.setItem('julhatasks.tab', 'notas'); }catch(_){}
+  closeSushi(); window.scrollTo(0, 0); toast('Contagem salva nas Notas 🍣');
+}
+// toque conta na hora (pointerdown), e os dois lados funcionam ao mesmo tempo
+document.addEventListener('pointerdown', e => {
+  const b = e.target.closest('[data-sushi]'); if(!b || b.disabled) return;
+  e.preventDefault(); countSushi(b);
+});
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-sushi]'); if(b && e.detail === 0 && !b.disabled) countSushi(b);  // teclado / leitor de tela
+  const el = e.target.closest('[data-act]'); if(!el) return;
+  switch(el.dataset.act){
+    case 'sushi-open': { const S = state.sushi; if(S.on && (S.ca || S.cb)) openSushi(); else openSheet(sushiSetup()); break; }
+    case 'sushi-exit': closeSushi(); if(state.sushi.ca || state.sushi.cb) toast('A contagem fica guardada nas Notas 🍣'); break;
+    case 'sushi-reset': if((state.sushi.ca || state.sushi.cb) && confirm('Zerar a contagem dos dois?')){ state.sushi.ca = 0; state.sushi.cb = 0; save(); paintSushi(); } break;
+    case 'sushi-finish': finishSushi(); break;
+  }
+});
+document.addEventListener('submit', e => {
+  const f = e.target; if(f.id !== 'sushiForm') return;
+  e.preventDefault();
+  const a = noHtml(f.elements.a.value).slice(0, 20), b = noHtml(f.elements.b.value).slice(0, 20);
+  if(!a || !b) return;
+  Object.assign(state.sushi, {a, b, ca: 0, cb: 0});
+  closeSheet(); openSushi();
+});
+document.addEventListener('visibilitychange', () => { if(!document.hidden) keepAwake(); });
+
 function newNote(){
   const n = {id:uid(), title:'', blocks:[{id: uid(), t: 'text', text: ''}], color:'padrao', pinned:false, created:Date.now(), updated:Date.now()};
   state.notes.push(n); openNote(n.id, '#noteTitle');
