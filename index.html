@@ -292,11 +292,11 @@ body.lock2{overflow:hidden}
 .sh-minus{width:clamp(58px,9vh,74px);height:clamp(58px,9vh,74px);background:var(--sh-soft);color:var(--sh-ink);font-size:36px}
 .sh-plus{width:clamp(84px,13vh,108px);height:clamp(84px,13vh,108px);background:var(--sh-ac);color:#fff;font-size:56px;box-shadow:0 8px 22px -8px var(--sh-ac)}
 .sh-minus:disabled{opacity:.35}
-.sh-mid{flex:none;display:flex;align-items:center;gap:10px;padding:10px 14px;background:#141917;color:#fff;border-top:3px solid #0B0E0D;border-bottom:3px solid #0B0E0D}
-.sh-ic{flex:none;width:42px;height:42px;border-radius:50%;border:none;background:rgba(255,255,255,.12);color:#fff;font-size:17px;padding:0}
-.sh-total{flex:1;text-align:center;font-weight:700;font-size:15px;white-space:nowrap}
-.sh-total small{opacity:.6;font-weight:600;margin-right:4px}
-.sh-save{flex:none;border:none;border-radius:999px;background:var(--green);color:#fff;font-weight:750;font-size:15px;padding:11px 16px}
+.sh-half{position:relative}
+.sh-half.sh-a{padding-top:58px;box-shadow:inset 0 3px 0 rgba(0,0,0,.12)}
+.sh-tools{position:absolute;top:10px;left:12px;right:12px;display:flex;align-items:center;gap:8px}
+.sh-ic{flex:none;width:40px;height:40px;border-radius:50%;border:none;background:var(--sh-soft);color:var(--sh-ink);font-size:16px;padding:0}
+.sh-save{margin-left:auto;flex:none;border:none;border-radius:999px;background:var(--sh-ink);color:var(--sh-bg);font-weight:750;font-size:14px;padding:10px 15px}
 /* categorias e aparência */
 .cat-emoji{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:19px}
 .chev{flex:none;color:var(--muted);font-size:22px;line-height:1}
@@ -475,13 +475,12 @@ try{ const s = JSON.parse(localStorage.getItem('julhatasks.v1')); applyTheme(s &
     <div class="sh-num" id="shNumB">0</div><div class="sh-unit" id="shUnitB">peças</div>
     <div class="sh-btns"><button class="sh-minus" data-sushi="b" data-d="-1" aria-label="Tirar uma peça">−</button><button class="sh-plus" data-sushi="b" data-d="1" aria-label="Mais uma peça">+</button></div>
   </section>
-  <div class="sh-mid">
-    <button class="sh-ic" data-act="sushi-exit" aria-label="Sair (a contagem fica guardada)">✕</button>
-    <button class="sh-ic" data-act="sushi-reset" aria-label="Zerar contagem">↺</button>
-    <div class="sh-total"><small>Total</small><span id="shTotal">0</span> 🍣</div>
-    <button class="sh-save" data-act="sushi-finish">Finalizar ✓</button>
-  </div>
   <section class="sh-half sh-a" aria-label="Lado de baixo">
+    <div class="sh-tools">
+      <button class="sh-ic" data-act="sushi-exit" aria-label="Sair (a contagem fica guardada)">✕</button>
+      <button class="sh-ic" data-act="sushi-reset" aria-label="Zerar contagem">↺</button>
+      <button class="sh-save" data-act="sushi-finish">Finalizar ✓</button>
+    </div>
     <div class="sh-name">🍣 <span id="shNameA"></span></div>
     <div class="sh-num" id="shNumA">0</div><div class="sh-unit" id="shUnitA">peças</div>
     <div class="sh-btns"><button class="sh-minus" data-sushi="a" data-d="-1" aria-label="Tirar uma peça">−</button><button class="sh-plus" data-sushi="a" data-d="1" aria-label="Mais uma peça">+</button></div>
@@ -1653,8 +1652,8 @@ function sushiSetup(){
   return `<form id="sushiForm" autocomplete="off">
     <h2>🍣 Contador de sushi</h2>
     <p class="hint" style="margin:-6px 2px 12px">Deixem o celular deitado no meio da mesa. Cada um conta as próprias peças no seu lado da tela.</p>
-    <label class="field">Quem senta do lado de baixo da tela<input name="a" required maxlength="20" value="${esc(S.a)}" placeholder="Ex.: Júlia"></label>
-    <label class="field">Quem senta do outro lado (a metade de cima vira para essa pessoa)<input name="b" required maxlength="20" value="${esc(S.b)}" placeholder="Ex.: Lucas"></label>
+    <label class="field">1º nome · fica embaixo<input name="a" required maxlength="20" value="${esc(S.a)}" placeholder="Ex.: Júlia"></label>
+    <label class="field">2º nome · fica em cima (virado para o outro lado da mesa)<input name="b" required maxlength="20" value="${esc(S.b)}" placeholder="Ex.: Lucas"></label>
     <div class="actions"><button type="button" class="btn ghost" data-act="close-sheet">Cancelar</button><button type="submit" class="btn primary">Começar 🍣</button></div>
   </form>`;
 }
@@ -1663,7 +1662,6 @@ function paintSushi(bumpSel){
   $('#shNameA').textContent = S.a; $('#shNameB').textContent = S.b;
   $('#shNumA').textContent = S.ca; $('#shNumB').textContent = S.cb;
   $('#shUnitA').textContent = S.ca === 1 ? 'peça' : 'peças'; $('#shUnitB').textContent = S.cb === 1 ? 'peça' : 'peças';
-  $('#shTotal').textContent = S.ca + S.cb;
   $('#sushi').querySelectorAll('.sh-minus').forEach(b => b.disabled = !S[b.dataset.sushi === 'a' ? 'ca' : 'cb']);
   if(bumpSel){ const el = $(bumpSel); el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
 }
@@ -1693,9 +1691,10 @@ function finishSushi(){
   const text = `${S.a}: ${pecas(S.ca)}\n${S.b}: ${pecas(S.cb)}\n\nTotal consumido: ${pecas(S.ca + S.cb)}.`;
   // cada contagem vira uma nota nova: o histórico das anteriores continua
   state.notes.push({id: uid(), title: `Contagem de Sushi — ${ds}`, blocks: [{id: uid(), t: 'text', text}], color: 'rosa', pinned: false, created: Date.now(), updated: Date.now()});
+  const total = S.ca + S.cb;
   S.ca = 0; S.cb = 0; S.on = false; save();
   ui.tab = 'notas'; try{ localStorage.setItem('julhatasks.tab', 'notas'); }catch(_){}
-  closeSushi(); window.scrollTo(0, 0); toast('Contagem salva nas Notas 🍣');
+  closeSushi(); window.scrollTo(0, 0); toast(`Total: ${pecas(total)} 🍣 · salvo nas Notas`);
 }
 // toque conta na hora (pointerdown), e os dois lados funcionam ao mesmo tempo
 document.addEventListener('pointerdown', e => {
